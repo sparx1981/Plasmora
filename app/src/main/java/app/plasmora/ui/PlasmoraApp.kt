@@ -1,5 +1,6 @@
 package app.plasmora.ui
 
+import kotlinx.coroutines.flow.first
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -151,6 +152,9 @@ private fun Root(activity: MainActivity) {
     // Opened with no audio linked: offer the sources once (after giving auto-start a moment)
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(1800)
+        // Wait for the walkthrough to finish so the two don't stack up.
+        SettingsStore.flow.first { it.onboarded }
+        kotlinx.coroutines.delay(1200)
         val st = AudioHub.status.value
         val s = SettingsStore.value
         val linked = st.captureRunning || st.micRunning ||

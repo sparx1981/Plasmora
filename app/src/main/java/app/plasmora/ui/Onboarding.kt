@@ -92,9 +92,9 @@ private enum class Perm(
     val body: String, val why: String, val no: String, val sys: String, val allow: String
 ) {
     MIC("Microphone", IconMic, Cyan, "Hearing", "Plasmora needs ears",
-        "To move with your music, Plasmora has to hear it. When it can't capture an app's sound directly, it listens through your microphone instead.",
+        "Only needed if you want to use the Microphone sound source, where Plasmora listens to your music through the mic (also used by Music + mic). If you'll use the other sources, you can skip this. Changed your mind later? You can always allow it afterwards from Plasmora's settings.",
         "Only used to make the lights move. Nothing is recorded or saved.",
-        "Without it, Plasmora can't react to apps that block direct sound capture.",
+        "Without it, the Microphone sound source won't work until you allow it later.",
         "Android will ask: \"Allow Plasmora to record audio?\" Tap \"While using the app\".", "Allow microphone"),
     NOTIF("Notifications", IconBell, Pink, "Staying on", "One tiny \"I'm running\" note",
         "While music plays in the background, Android needs Plasmora to show one small notification. That is what keeps the light show going when you leave the app.",
