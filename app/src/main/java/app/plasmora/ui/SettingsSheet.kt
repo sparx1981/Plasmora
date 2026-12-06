@@ -493,6 +493,7 @@ private fun AppTab(s: Settings) {
     Button(onClick = {
         try { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://sites.google.com/view/plasmora-privacy-policy/home")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Throwable) { }
     }) { Text("Privacy policy") }
+    OutlinedButton(onClick = { sharePlasmora(ctx) }) { Text("Share Plasmora") }
     OutlinedButton(onClick = { SettingsStore.update { it.copy(onboarded = false) } }) { Text("Show intro again") }
     Heading("Reset")
     var askReset by remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -552,6 +553,12 @@ private fun MusicTab(s: Settings) {
     }
     Heading("Background")
     SwitchRow("Keep listening after closing the app", s.keepListening, "Keeps capturing until stopped from its notification") { v -> SettingsStore.update { it.copy(keepListening = v) } }
+    Hint("When leaving the app with Back")
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(0 to "Ask me", 1 to "Keep running", 2 to "Close").forEach { (v, label) ->
+            androidx.compose.material3.FilterChip(selected = s.exitAction == v, onClick = { SettingsStore.update { it.copy(exitAction = v) } }, label = { Text(label) })
+        }
+    }
     SwitchRow("Offer to start when music plays", s.offerStart, "A notification offers to start") { v -> SettingsStore.update { it.copy(offerStart = v) } }
 }
 

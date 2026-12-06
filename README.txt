@@ -103,3 +103,4 @@ Round 21: minSdk 29 (Android 10+); 3-step first-launch onboarding (replay from S
 Round 22: Always show player controls ghosted until notification access granted.
 Round 23: notification access prompt moved above Always show player controls.
 Round 24: Visuals tab: Changing effects then Framing moved to top.
+Round 25 (v1.1, versionCode 2): new guided first-run walkthrough (story cards: welcome, why-we-ask cards for microphone / notifications / song info / show-over-apps, share, wrap-up); exit prompt on Back (keep running in background or close, with Remember my choice; Settings > Background > When leaving the app); Share Plasmora button in Settings > About. UNTESTED: not compiled or run on a device.

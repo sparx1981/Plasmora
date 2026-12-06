@@ -66,6 +66,8 @@ data class Settings(
     val trackToast: Boolean = true,
     val offerStart: Boolean = true,
     val keepListening: Boolean = true,
+    /** What Back does when leaving: 0 = ask, 1 = keep running in background, 2 = close. */
+    val exitAction: Int = 0,
     // power
     val autoBattery: Boolean = true,
     // smart changes
@@ -191,6 +193,7 @@ object SettingsStore {
             trackToast = p.getBoolean("trackToast", d.trackToast),
             offerStart = p.getBoolean("offerStart", d.offerStart),
             keepListening = p.getBoolean("keepListening", d.keepListening),
+            exitAction = p.getInt("exitAction", d.exitAction),
             autoBattery = p.getBoolean("autoBattery", d.autoBattery),
             smartChange = p.getBoolean("smartChange", d.smartChange),
             songMemory = p.getBoolean("songMemory", d.songMemory),
@@ -272,6 +275,7 @@ object SettingsStore {
             .putBoolean("trackToast", s.trackToast)
             .putBoolean("offerStart", s.offerStart)
             .putBoolean("keepListening", s.keepListening)
+            .putInt("exitAction", s.exitAction)
             .putBoolean("autoBattery", s.autoBattery)
             .putBoolean("smartChange", s.smartChange)
             .putBoolean("songMemory", s.songMemory)

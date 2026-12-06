@@ -113,6 +113,7 @@ fun PlasmoraApp(activity: MainActivity) {
     ) {
         val seen by SettingsStore.flow.collectAsState()
         androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+            if (seen.onboarded) ExitGuard(activity)
             Root(activity)
             if (!seen.onboarded) Onboarding { SettingsStore.update { it.copy(onboarded = true) } }
         }
