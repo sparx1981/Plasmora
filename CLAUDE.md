@@ -2,7 +2,7 @@
 
 Android music visualiser (Geiss-inspired). Kotlin + Jetpack Compose + OpenGL ES 3.0.
 - Package / applicationId: `app.plasmora`. minSdk 29 (Android 10+), target/compile 36.
-- Published on Google Play: closed testing (Alpha), version 1 (1.0). versionCode is now 6 (next upload must be 7; Play has already used 2, 3, 4 and 5 is unreleased). versionName 1.1.
+- Published on Google Play: closed testing (Alpha), version 1 (1.0). versionCode is now 7 (next upload must be 8; Play has used 2, 3, 4 and 6; 5 was never uploaded). versionName 1.1.
 - Privacy policy: https://sites.google.com/view/plasmora-privacy-policy/home (linked in Settings > App > About).
 
 ## Build

@@ -211,6 +211,20 @@ private fun SourceTab(s: Settings, onSource: (app.plasmora.SourceMode) -> Unit) 
         if (np.hasAccess) null else "Needs notification access to show anything", enabled = np.hasAccess) { v ->
         SettingsStore.update { it.copy(alwaysShowControls = v) }
     }
+    val ctx = LocalContext.current
+    Spacer(Modifier.height(24.dp))
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(14.dp)).padding(start = 14.dp, top = 6.dp, bottom = 6.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text("Enjoying Plasmora? Share the glow", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        OutlinedButton(onClick = { sharePlasmora(ctx) }) { Text("Share", fontSize = 13.sp) }
+    }
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        TextButton(onClick = { SettingsStore.update { it.copy(onboarded = false) } }) {
+            Text("Show intro again", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
 }
 
 @Composable
@@ -496,8 +510,6 @@ private fun AppTab(s: Settings) {
     Button(onClick = {
         try { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://sites.google.com/view/plasmora-privacy-policy/home")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Throwable) { }
     }) { Text("Privacy policy") }
-    OutlinedButton(onClick = { sharePlasmora(ctx) }) { Text("Share Plasmora") }
-    OutlinedButton(onClick = { SettingsStore.update { it.copy(onboarded = false) } }) { Text("Show intro again") }
     Heading("Reset")
     var askReset by remember { androidx.compose.runtime.mutableStateOf(false) }
     OutlinedButton(onClick = { askReset = true }) { Text("Reset all settings to default") }
