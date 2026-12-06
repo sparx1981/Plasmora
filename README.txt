@@ -118,3 +118,11 @@ Round 36: Settings > Source chips list Music only first (matches the prompt).
 Round 37: explainer before Android's 'Choose app to share' reworded (pick Spotify/YouTube Music/Amazon Music; only that app's audio is heard; come back to Plasmora once playing) and shown every time from the first 'Choose a sound source' prompt (once from Settings chips).
 Round 38: versionCode 6 for the Play release (walkthrough fixes, source prompt/explainers, edge-glow page).
 Round 39: walkthrough 'Pick your music app' page now full-screen in walkthrough style; 'Share the glow' page replaced by a Tips page (tap / swipe / double-tap); share strip and 'Show intro again' moved to the bottom of Settings > Source. versionCode 7.
+Round 40: 'Show intro again' now closes Settings so the walkthrough is fully visible.
+Round 41: share strip and 'Show intro again' pinned to the bottom of the Settings > Source tab.
+Round 42: Settings 'Visuals' split into 'Visuals' (liked options + gallery) and 'Visual settings' (auto-change, transitions, zoom, preview generation).
+Round 43: hidden 'Export previews' (tap the Previews heading 7 times in Settings > Visual settings) copies generated previews to Downloads/Plasmora-previews; ThumbStore now also reads bundled previews from assets/thumbs/<Name>.jpg.
+Round 44: Visuals tab defaults to Previews, and Previews is the left option.
+Round 45: 'Export previews' button is now always visible in Settings > Visual settings > Previews (once any previews exist); temporary, remove after previews are bundled.
+Round 46: 94 preview pictures bundled in assets/thumbs (captured on a real phone) so nobody has to generate them; temporary Export button removed. Regenerate buttons remain in Visual settings.
+Round 47: splash shows 'BY POLYMORPHIC STUDIO' (small spaced capitals) under PLASMORA. versionCode 8 release.

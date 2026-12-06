@@ -1,0 +1,7 @@
+PLAY STORE RELEASE NOTES (what's new) - limit 500 characters
+=====
+New: Voice assistant button. Tap the mic icon to ask your phone's assistant (such as Gemini) to play a different track, hands-free. Turn it on or off in Settings > Player controls.
+
+New: Dancer progress bar has 8 dancers with 8 moves each, matched to the artist's genre.
+
+Improved: effect previews are built in, a clearer first-run walkthrough with tips, and a tidier Settings with separate Visuals and Visual settings tabs.

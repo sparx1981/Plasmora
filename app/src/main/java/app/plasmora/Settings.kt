@@ -106,7 +106,7 @@ data class Settings(
     val edgeSize: Float = 0.5f,
     val dimMode: Boolean = false,
     val dimLevel: Float = 0.45f,
-    val visualsGrid: Boolean = false,
+    val visualsGrid: Boolean = true,
     val onboarded: Boolean = false
 )
 

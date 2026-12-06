@@ -32,7 +32,15 @@ object ThumbStore {
         return File(dir, Presets.all[idx].name.replace(Regex("[^A-Za-z0-9]"), "_") + "_v$VER.jpg")
     }
 
-    fun has(ctx: Context, idx: Int): Boolean = idx in Presets.all.indices && (mem.containsKey(idx) || file(ctx, idx).exists())
+    /** File name used both for bundled previews (assets/thumbs/) and for the export. */
+    fun baseName(idx: Int): String = Presets.all[idx].name.replace(Regex("[^A-Za-z0-9]"), "_") + ".jpg"
+
+    @Volatile private var bundled: Set<String>? = null
+    private fun bundledNames(ctx: Context): Set<String> =
+        bundled ?: (try { ctx.applicationContext.assets.list("thumbs")?.toSet() } catch (_: Throwable) { null } ?: emptySet()).also { bundled = it }
+
+    fun has(ctx: Context, idx: Int): Boolean = idx in Presets.all.indices &&
+        (mem.containsKey(idx) || file(ctx, idx).exists() || baseName(idx) in bundledNames(ctx))
 
     fun count(ctx: Context): Int = Presets.all.indices.count { has(ctx, it) }
 
@@ -43,6 +51,13 @@ object ThumbStore {
         if (f.exists()) {
             BitmapFactory.decodeFile(f.path)?.let { val ib = it.asImageBitmap(); mem[idx] = ib; return ib }
         }
+        // previews shipped inside the app
+        if (baseName(idx) in bundledNames(ctx)) {
+            try {
+                ctx.applicationContext.assets.open("thumbs/" + baseName(idx)).use { BitmapFactory.decodeStream(it) }
+                    ?.let { val ib = it.asImageBitmap(); mem[idx] = ib; return ib }
+            } catch (_: Throwable) { }
+        }
         return null
     }
 
@@ -51,6 +66,27 @@ object ThumbStore {
         try { file(ctx, idx).outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 86, it) } } catch (_: Throwable) { }
         mem[idx] = bmp.asImageBitmap()
         _version.value++
+    }
+
+    /** Copies every generated preview to Downloads/Plasmora-previews so they can be bundled with the app. Returns how many were saved. */
+    fun export(ctx: Context): Int {
+        val app = ctx.applicationContext
+        var n = 0
+        for (i in Presets.all.indices) {
+            val f = file(app, i)
+            if (!f.exists()) continue
+            try {
+                val cv = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, baseName(i))
+                    put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
+                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Download/Plasmora-previews")
+                }
+                val uri = app.contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv) ?: continue
+                app.contentResolver.openOutputStream(uri)?.use { out -> f.inputStream().use { it.copyTo(out) } }
+                n++
+            } catch (_: Throwable) { }
+        }
+        return n
     }
 
     fun clear(ctx: Context) {

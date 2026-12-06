@@ -58,10 +58,14 @@ fun SplashScreen(onDone: () -> Unit) {
 
     Box(Modifier.fillMaxSize().background(BG.copy(alpha = fade)).alpha(fade)) {
         Canvas(Modifier.fillMaxSize()) { drawSplash(t, L, ce) }
-        Text(
-            "PLASMORA", color = Color(0xFFE8E4FF), fontSize = 22.sp, fontWeight = FontWeight.Medium, letterSpacing = 6.sp,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 150.dp).alpha(ce)
-        )
+        androidx.compose.foundation.layout.Column(
+            Modifier.align(Alignment.BottomCenter).padding(bottom = 124.dp).alpha(ce),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("PLASMORA", color = Color(0xFFE8E4FF), fontSize = 22.sp, fontWeight = FontWeight.Medium, letterSpacing = 6.sp)
+            Text("BY POLYMORPHIC STUDIO", color = Color(0xFFB9ADD6), fontSize = 10.5.sp, letterSpacing = 3.5.sp,
+                modifier = Modifier.padding(top = 10.dp))
+        }
     }
 }
 

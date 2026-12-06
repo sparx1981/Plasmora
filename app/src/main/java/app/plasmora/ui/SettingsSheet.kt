@@ -92,7 +92,7 @@ fun SettingsSheet(settings: Settings, info: VisInfo, onSource: (app.plasmora.Sou
     val closeNow: () -> Unit = { allowHide = true; scope.launch { state.hide(); onDismiss() } }
     androidx.activity.compose.BackHandler(onBack = closeNow)
     var tab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Source", "Visuals", "Music", "Colour", "Effects", "Quality", "Audio", "App")
+    val tabs = listOf("Source", "Visuals", "Visual settings", "Music", "Colour", "Effects", "Quality", "Audio", "App")
     val maxH = (LocalConfiguration.current.screenHeightDp * 0.62f).coerceIn(200f, 520f).dp
 
     ModalBottomSheet(
@@ -138,21 +138,25 @@ fun SettingsSheet(settings: Settings, info: VisInfo, onSource: (app.plasmora.Sou
                     override suspend fun onPostFling(consumed: androidx.compose.ui.unit.Velocity, available: androidx.compose.ui.unit.Velocity) = available
                 }
             }
+            Column(Modifier.fillMaxWidth().height(maxH)) {
             Column(
-                Modifier.fillMaxWidth().height(maxH).nestedScroll(keepSheet).verticalScroll(rememberScrollState()).padding(16.dp),
+                Modifier.fillMaxWidth().weight(1f).nestedScroll(keepSheet).verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 when (tab) {
                     0 -> SourceTab(settings, onSource)
                     1 -> VisualsTab(settings, info, onSelectPreset)
-                    2 -> MusicTab(settings)
-                    3 -> ColourTab(settings)
-                    4 -> EffectsTab(settings)
-                    5 -> QualityTab(settings, info)
-                    6 -> AudioTab(settings)
+                    2 -> VisualSettingsTab(settings)
+                    3 -> MusicTab(settings)
+                    4 -> ColourTab(settings)
+                    5 -> EffectsTab(settings)
+                    6 -> QualityTab(settings, info)
+                    7 -> AudioTab(settings)
                     else -> AppTab(settings)
                 }
                 Spacer(Modifier.height(24.dp))
+            }
+            if (tab == 0) SourceFooter(onShowIntro = closeNow)
             }
         }
     }
@@ -211,8 +215,12 @@ private fun SourceTab(s: Settings, onSource: (app.plasmora.SourceMode) -> Unit) 
         if (np.hasAccess) null else "Needs notification access to show anything", enabled = np.hasAccess) { v ->
         SettingsStore.update { it.copy(alwaysShowControls = v) }
     }
+}
+
+@Composable
+private fun SourceFooter(onShowIntro: () -> Unit) {
     val ctx = LocalContext.current
-    Spacer(Modifier.height(24.dp))
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(14.dp)).padding(start = 14.dp, top = 6.dp, bottom = 6.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
@@ -221,9 +229,10 @@ private fun SourceTab(s: Settings, onSource: (app.plasmora.SourceMode) -> Unit) 
         OutlinedButton(onClick = { sharePlasmora(ctx) }) { Text("Share", fontSize = 13.sp) }
     }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        TextButton(onClick = { SettingsStore.update { it.copy(onboarded = false) } }) {
+        TextButton(onClick = { SettingsStore.update { it.copy(onboarded = false) }; onShowIntro() }) {
             Text("Show intro again", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
     }
 }
 
@@ -239,17 +248,6 @@ private fun NotificationAccessPrompt() {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun VisualsTab(s: Settings, info: VisInfo, onSelectPreset: (Int) -> Unit) {
-    Heading("Changing effects")
-    SwitchRow("Change effect automatically", s.autoChange) { v -> SettingsStore.update { it.copy(autoChange = v) } }
-    if (s.autoChange) SwitchRow("Auto-director", s.director, "Changes effects on drops and section changes") { v -> SettingsStore.update { it.copy(director = v) } }
-    if (s.autoChange) SwitchRow("Smart changes", s.smartChange) { v -> SettingsStore.update { it.copy(smartChange = v) } }
-    if (s.autoChange) {
-        SliderRow("Change every", s.autoChangeSec.toFloat(), 10f..180f, { v -> SettingsStore.update { it.copy(autoChangeSec = v.toInt()) } }) { "${it.toInt()} s" }
-        SwitchRow("Shuffle order", s.shuffle) { v -> SettingsStore.update { it.copy(shuffle = v) } }
-    }
-    SliderRow("Transition length", s.transitionSec, 0.5f..10f, { v -> SettingsStore.update { it.copy(transitionSec = v) } }) { "%.1f s".format(it) }
-    Heading("Framing")
-    SliderRow("Zoom (lower shows more of the visual)", s.visZoom, 0.5f..1.5f, { v -> SettingsStore.update { it.copy(visZoom = v) } }) { "%.0f%%".format(it * 100) }
     // Prominent switch first: also limits swipe, double-tap random and auto-change
     androidx.compose.material3.Card(
         colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
@@ -273,28 +271,13 @@ private fun VisualsTab(s: Settings, info: VisInfo, onSelectPreset: (Int) -> Unit
     val gold = Color(0xFF3DA9FF)
     // view switch: list of names, or preview pictures
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        FilterChip(selected = !s.visualsGrid, onClick = { SettingsStore.update { it.copy(visualsGrid = false) } }, label = { Text("List", fontSize = 13.sp) })
         FilterChip(selected = s.visualsGrid, onClick = { SettingsStore.update { it.copy(visualsGrid = true) } }, label = { Text("Previews", fontSize = 13.sp) })
+        FilterChip(selected = !s.visualsGrid, onClick = { SettingsStore.update { it.copy(visualsGrid = false) } }, label = { Text("List", fontSize = 13.sp) })
     }
-    run {
+    if (s.visualsGrid) {
         val ver by ThumbStore.version.collectAsState()
-        val prog by PreviewJob.progress.collectAsState()
         val have = remember(ver) { ThumbStore.count(ctx) }
-        val total = Presets.all.size
-        if (prog.running) {
-            Hint("Generating previews: ${prog.done} of ${prog.total}. Keep the app open.")
-            androidx.compose.material3.LinearProgressIndicator(progress = { if (prog.total > 0) prog.done / prog.total.toFloat() else 0f }, modifier = Modifier.fillMaxWidth())
-            Button(onClick = { PreviewJob.cancel() }) { Text("Stop") }
-        } else {
-            if (have < total) {
-                Hint(if (have == 0) "Previews have not been generated yet. Tap below to create them (takes a few minutes, keep the app open)." else "$have of $total previews ready")
-                Button(onClick = { PreviewJob.start(ctx, true) }) { Text(if (have == 0) "Generate previews" else "Generate missing previews") }
-            }
-            if (have > 0) {
-                Hint("Replaces every preview. Keep the app open.")
-                OutlinedButton(onClick = { ThumbStore.clear(ctx); PreviewJob.start(ctx, false) }) { Text("Regenerate all previews") }
-            }
-        }
+        if (have < Presets.all.size) Hint("$have of ${Presets.all.size} previews ready. You can create the rest in the Visual settings tab.")
     }
     @Composable
     fun group(title: String, idxs: List<Int>) {
@@ -327,6 +310,43 @@ private fun VisualsTab(s: Settings, info: VisInfo, onSelectPreset: (Int) -> Unit
     PresetCategories.order.forEach { cat ->
         val items = groups[cat] ?: return@forEach
         group(cat, items.map { it.index })
+    }
+}
+
+@Composable
+private fun VisualSettingsTab(s: Settings) {
+    Heading("Changing effects")
+    SwitchRow("Change effect automatically", s.autoChange) { v -> SettingsStore.update { it.copy(autoChange = v) } }
+    if (s.autoChange) SwitchRow("Auto-director", s.director, "Changes effects on drops and section changes") { v -> SettingsStore.update { it.copy(director = v) } }
+    if (s.autoChange) SwitchRow("Smart changes", s.smartChange) { v -> SettingsStore.update { it.copy(smartChange = v) } }
+    if (s.autoChange) {
+        SliderRow("Change every", s.autoChangeSec.toFloat(), 10f..180f, { v -> SettingsStore.update { it.copy(autoChangeSec = v.toInt()) } }) { "${it.toInt()} s" }
+        SwitchRow("Shuffle order", s.shuffle) { v -> SettingsStore.update { it.copy(shuffle = v) } }
+    }
+    SliderRow("Transition length", s.transitionSec, 0.5f..10f, { v -> SettingsStore.update { it.copy(transitionSec = v) } }) { "%.1f s".format(it) }
+    Heading("Framing")
+    SliderRow("Zoom (lower shows more of the visual)", s.visZoom, 0.5f..1.5f, { v -> SettingsStore.update { it.copy(visZoom = v) } }) { "%.0f%%".format(it * 100) }
+    val ctx = LocalContext.current
+    Heading("Previews")
+    run {
+        val ver by ThumbStore.version.collectAsState()
+        val prog by PreviewJob.progress.collectAsState()
+        val have = remember(ver) { ThumbStore.count(ctx) }
+        val total = Presets.all.size
+        if (prog.running) {
+            Hint("Generating previews: ${prog.done} of ${prog.total}. Keep the app open.")
+            androidx.compose.material3.LinearProgressIndicator(progress = { if (prog.total > 0) prog.done / prog.total.toFloat() else 0f }, modifier = Modifier.fillMaxWidth())
+            Button(onClick = { PreviewJob.cancel() }) { Text("Stop") }
+        } else {
+            if (have < total) {
+                Hint(if (have == 0) "Previews have not been generated yet. Tap below to create them (takes a few minutes, keep the app open)." else "$have of $total previews ready")
+                Button(onClick = { PreviewJob.start(ctx, true) }) { Text(if (have == 0) "Generate previews" else "Generate missing previews") }
+            }
+            if (have > 0) {
+                Hint("Replaces every preview. Keep the app open.")
+                OutlinedButton(onClick = { ThumbStore.clear(ctx); PreviewJob.start(ctx, false) }) { Text("Regenerate all previews") }
+            }
+        }
     }
 }
 
