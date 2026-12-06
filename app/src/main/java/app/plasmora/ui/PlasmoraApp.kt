@@ -472,22 +472,13 @@ private fun Root(activity: MainActivity) {
         }
 
         captureExplain?.let { m ->
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { captureExplain = null },
-                title = { Text("Next: pick your music app") },
-                text = { Text("From the next screen, pick your favourite audio player, such as Spotify, YouTube Music, Amazon Music or another app.\n\n" +
-                    (if (m == SourceMode.AUTO) "Plasmora will listen to the audio from the app you choose, plus your microphone.\n\n"
-                     else "Only audio from your chosen app will be listened to.\n\n") +
-                    "Once you have started playing the audio, come back here to Plasmora.") },
-                confirmButton = {
-                    androidx.compose.material3.TextButton(onClick = {
-                        ctx.getSharedPreferences("hints", Context.MODE_PRIVATE).edit().putBoolean("capture_explained", true).apply()
-                        captureExplain = null
-                        launchCapture(m)
-                    }) { Text("Continue") }
+            app.plasmora.ui.CaptureExplainPage(withMic = m == SourceMode.AUTO,
+                onContinue = {
+                    ctx.getSharedPreferences("hints", Context.MODE_PRIVATE).edit().putBoolean("capture_explained", true).apply()
+                    captureExplain = null
+                    launchCapture(m)
                 },
-                dismissButton = { androidx.compose.material3.TextButton(onClick = { captureExplain = null }) { Text("Cancel") } }
-            )
+                onCancel = { captureExplain = null })
         }
         if (showSourcePrompt) {
             app.plasmora.ui.SourcePrompt(settings.source, onSource = { ctx.getSharedPreferences("hints", Context.MODE_PRIVATE).edit().putBoolean("capture_explained", false).apply(); selectSource(it); showSourcePrompt = false; lastTouch = System.nanoTime() }, onDismiss = { showSourcePrompt = false })

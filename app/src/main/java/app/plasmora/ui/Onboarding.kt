@@ -75,6 +75,7 @@ private val IconMic = strokeIcon("M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1 -6 0V6a3 3 0 0
 private val IconBell = strokeIcon("M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z M10 21h4", "bell")
 private val IconNote = strokeIcon("M9 18V6l10 -2v12 M9 18a2.5 2.5 0 1 1 -5 0a2.5 2.5 0 0 1 5 0z M19 16a2.5 2.5 0 1 1 -5 0a2.5 2.5 0 0 1 5 0z", "note")
 private val IconLayers = strokeIcon("M5 5h9a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2V7a2 2 0 0 1 2 -2z M10 9h9a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z", "layers")
+private val IconTap = strokeIcon("M9 9l11 4 -5 2 -2 5z M6 4.5l1.5 1.5 M4 9h2 M12 4v2 M17 6l-1.5 1.5", "tap")
 private val IconShare = strokeIcon("M20.5 5a2.5 2.5 0 1 1 -5 0a2.5 2.5 0 0 1 5 0z M8.5 12a2.5 2.5 0 1 1 -5 0a2.5 2.5 0 0 1 5 0z M20.5 19a2.5 2.5 0 1 1 -5 0a2.5 2.5 0 0 1 5 0z M8.2 10.8l7.6 -4.4 M8.2 13.2l7.6 4.4", "share")
 private val IconCheck = strokeIcon("M5 12.5l4.5 4.5L19 7.5", "check")
 
@@ -170,7 +171,7 @@ fun Onboarding(onDone: () -> Unit) {
                 when {
                     step == 0 -> Welcome()
                     step in 1..perms.size -> PermPage(perms[step - 1], step, perms.size)
-                    step == share -> SharePage()
+                    step == share -> TipsPage()
                     else -> FinishPage(ctx)
                 }
             }
@@ -184,8 +185,8 @@ fun Onboarding(onDone: () -> Unit) {
                     Text("${p.no} You can change this any time in Settings.", fontSize = 12.5.sp, lineHeight = 17.sp, color = DimText, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                 }
                 step == share -> {
-                    Primary("Share with a friend", SolidColor(Pink)) { sharePlasmora(ctx); step++ }
-                    TextButton(onClick = { step++ }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Maybe later", color = SoftText) }
+                    Primary("Next", Brush.horizontalGradient(listOf(Cyan, Violet))) { step++ }
+                    Text("Tap the screen any time to bring the controls back.", fontSize = 12.5.sp, lineHeight = 17.sp, color = DimText, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
                 }
                 else -> Primary("Start the show", Brush.horizontalGradient(listOf(Cyan, Violet))) { onDone() }
             }
@@ -243,21 +244,78 @@ private fun PermPage(p: Perm, n: Int, of: Int) {
 }
 
 @Composable
-private fun SharePage() {
-    Icon(IconShare, null, tint = Pink, modifier = Modifier.size(64.dp))
-    Spacer(Modifier.height(14.dp))
-    Title("Share the glow")
-    Spacer(Modifier.height(10.dp))
-    Body("Know someone who loves music? Send them Plasmora in one tap.")
-    Spacer(Modifier.height(16.dp))
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp)).background(Color(0xFF2A1A55)).padding(16.dp)
-    ) {
-        Text("Try Plasmora! It turns your music into a live light show.", fontSize = 15.sp, lineHeight = 21.sp, color = Color.White)
-        Text(PLAY_LINK.removePrefix("https://"), fontSize = 13.5.sp, color = Color(0xFF7FEFFF))
+private fun TipsPage() {
+    val accent = Violet
+    Box(Modifier.size(150.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().border(1.5.dp, accent.copy(alpha = 0.25f), CircleShape))
+        Box(Modifier.size(112.dp).border(1.5.dp, accent.copy(alpha = 0.45f), CircleShape))
+        Box(Modifier.size(76.dp).clip(CircleShape).background(Color(0xFF1B1038)).border(2.dp, accent, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(IconTap, null, tint = accent, modifier = Modifier.size(38.dp))
+        }
     }
+    Spacer(Modifier.height(10.dp))
+    Text("TIPS · GETTING AROUND", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = accent, letterSpacing = 1.sp)
+    Spacer(Modifier.height(8.dp))
+    Title("Tap, swipe, explore")
+    Spacer(Modifier.height(10.dp))
+    Body("Plasmora has no menus in the way. Just touch the show.")
     Spacer(Modifier.height(12.dp))
-    Text("Find this again any time in Settings › About › Share Plasmora.", fontSize = 13.5.sp, color = DimText, textAlign = TextAlign.Center)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0x12FFFFFF)).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        TipRow("Tap the screen", "to show the controls. The cog opens Settings, where you'll find lots of ways to customise the look.")
+        TipRow("Swipe left or right", "to change the visualisation.")
+        TipRow("Double-tap", "for a surprise visual.")
+    }
+}
+
+@Composable
+private fun TipRow(lead: String, rest: String) {
+    Text(androidx.compose.ui.text.buildAnnotatedString {
+        pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = Color.White)); append(lead); pop()
+        append(" "); append(rest)
+    }, fontSize = 14.sp, lineHeight = 20.sp, color = Color(0xFFEDE8F8))
+}
+
+/** Full-screen walkthrough-style page shown before Android's "Choose app to share" screen. */
+@Composable
+fun CaptureExplainPage(withMic: Boolean, onContinue: () -> Unit, onCancel: () -> Unit) {
+    BackHandler(onBack = onCancel)
+    Box(
+        Modifier.fillMaxSize()
+            .background(Brush.radialGradient(listOf(Color(0xFF2A1060), Ink), center = Offset(500f, 0f), radius = 1600f))
+            .clickable(enabled = false) { }
+    ) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 16.dp)) {
+            Column(
+                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+            ) {
+                Box(Modifier.size(190.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxSize().border(1.5.dp, Cyan.copy(alpha = 0.25f), CircleShape))
+                    Box(Modifier.size(142.dp).border(1.5.dp, Cyan.copy(alpha = 0.45f), CircleShape))
+                    Box(Modifier.size(96.dp).clip(CircleShape).background(Color(0xFF1B1038)).border(2.dp, Cyan, CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(IconNote, null, tint = Cyan, modifier = Modifier.size(44.dp))
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                Text("NEXT STEP · YOUR MUSIC APP", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = Cyan, letterSpacing = 1.sp)
+                Spacer(Modifier.height(8.dp))
+                Title("Pick your music app")
+                Spacer(Modifier.height(10.dp))
+                Body("From the next screen, pick your favourite audio player, such as Spotify, YouTube Music, Amazon Music or another app.")
+                Spacer(Modifier.height(12.dp))
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0x12FFFFFF)).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    Text(if (withMic) "Plasmora will listen to the audio from the app you choose, plus your microphone."
+                         else "Only audio from your chosen app will be listened to.", fontSize = 14.sp, lineHeight = 20.sp, color = Color(0xFFEDE8F8))
+                }
+                Spacer(Modifier.height(10.dp))
+                Text("Once you have started playing the audio, come back here to Plasmora.", fontSize = 13.sp, lineHeight = 18.sp, color = DimText, textAlign = TextAlign.Center)
+            }
+            Spacer(Modifier.height(8.dp))
+            Primary("Continue", Brush.horizontalGradient(listOf(Cyan, Violet))) { onContinue() }
+            TextButton(onClick = onCancel, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Cancel", color = SoftText) }
+        }
+    }
 }
 
 @Composable
