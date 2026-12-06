@@ -179,7 +179,9 @@ fun SourcePrompt(current: app.plasmora.SourceMode, onSource: (app.plasmora.Sourc
                 style = androidx.compose.ui.text.TextStyle(brush = LogoGradientH))
             Text("Nothing is linked yet. Pick where the music comes from.", fontSize = 13.sp, color = Color(0xFFCFC2EE))
             Spacer(Modifier.height(4.dp))
-            app.plasmora.SourceMode.values().forEach { m ->
+            val order = listOf(app.plasmora.SourceMode.SYSTEM, app.plasmora.SourceMode.AUTO, app.plasmora.SourceMode.MIC,
+                app.plasmora.SourceMode.LOCAL, app.plasmora.SourceMode.DEMO)
+            order.forEach { m ->
                 val sel = current == m
                 Box(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
