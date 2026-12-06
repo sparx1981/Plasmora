@@ -138,12 +138,13 @@ fun SettingsSheet(settings: Settings, info: VisInfo, onSource: (app.plasmora.Sou
                     override suspend fun onPostFling(consumed: androidx.compose.ui.unit.Velocity, available: androidx.compose.ui.unit.Velocity) = available
                 }
             }
+            Column(Modifier.fillMaxWidth().height(maxH)) {
             Column(
-                Modifier.fillMaxWidth().height(maxH).nestedScroll(keepSheet).verticalScroll(rememberScrollState()).padding(16.dp),
+                Modifier.fillMaxWidth().weight(1f).nestedScroll(keepSheet).verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 when (tab) {
-                    0 -> SourceTab(settings, onSource, onShowIntro = closeNow)
+                    0 -> SourceTab(settings, onSource)
                     1 -> VisualsTab(settings, info, onSelectPreset)
                     2 -> MusicTab(settings)
                     3 -> ColourTab(settings)
@@ -153,6 +154,8 @@ fun SettingsSheet(settings: Settings, info: VisInfo, onSource: (app.plasmora.Sou
                     else -> AppTab(settings)
                 }
                 Spacer(Modifier.height(24.dp))
+            }
+            if (tab == 0) SourceFooter(onShowIntro = closeNow)
             }
         }
     }
@@ -197,7 +200,7 @@ fun SourcePrompt(current: app.plasmora.SourceMode, onSource: (app.plasmora.Sourc
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SourceTab(s: Settings, onSource: (app.plasmora.SourceMode) -> Unit, onShowIntro: () -> Unit) {
+private fun SourceTab(s: Settings, onSource: (app.plasmora.SourceMode) -> Unit) {
     Heading("Sound source")
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         listOf(app.plasmora.SourceMode.SYSTEM, app.plasmora.SourceMode.AUTO, app.plasmora.SourceMode.MIC,
@@ -211,8 +214,12 @@ private fun SourceTab(s: Settings, onSource: (app.plasmora.SourceMode) -> Unit, 
         if (np.hasAccess) null else "Needs notification access to show anything", enabled = np.hasAccess) { v ->
         SettingsStore.update { it.copy(alwaysShowControls = v) }
     }
+}
+
+@Composable
+private fun SourceFooter(onShowIntro: () -> Unit) {
     val ctx = LocalContext.current
-    Spacer(Modifier.height(24.dp))
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(14.dp)).padding(start = 14.dp, top = 6.dp, bottom = 6.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
@@ -224,6 +231,7 @@ private fun SourceTab(s: Settings, onSource: (app.plasmora.SourceMode) -> Unit, 
         TextButton(onClick = { SettingsStore.update { it.copy(onboarded = false) }; onShowIntro() }) {
             Text("Show intro again", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
     }
 }
 

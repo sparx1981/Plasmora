@@ -119,3 +119,4 @@ Round 37: explainer before Android's 'Choose app to share' reworded (pick Spotif
 Round 38: versionCode 6 for the Play release (walkthrough fixes, source prompt/explainers, edge-glow page).
 Round 39: walkthrough 'Pick your music app' page now full-screen in walkthrough style; 'Share the glow' page replaced by a Tips page (tap / swipe / double-tap); share strip and 'Show intro again' moved to the bottom of Settings > Source. versionCode 7.
 Round 40: 'Show intro again' now closes Settings so the walkthrough is fully visible.
+Round 41: share strip and 'Show intro again' pinned to the bottom of the Settings > Source tab.
