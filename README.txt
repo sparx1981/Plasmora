@@ -123,3 +123,4 @@ Round 41: share strip and 'Show intro again' pinned to the bottom of the Setting
 Round 42: Settings 'Visuals' split into 'Visuals' (liked options + gallery) and 'Visual settings' (auto-change, transitions, zoom, preview generation).
 Round 43: hidden 'Export previews' (tap the Previews heading 7 times in Settings > Visual settings) copies generated previews to Downloads/Plasmora-previews; ThumbStore now also reads bundled previews from assets/thumbs/<Name>.jpg.
 Round 44: Visuals tab defaults to Previews, and Previews is the left option.
+Round 45: 'Export previews' button is now always visible in Settings > Visual settings > Previews (once any previews exist); temporary, remove after previews are bundled.
