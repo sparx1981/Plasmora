@@ -475,7 +475,10 @@ private fun Root(activity: MainActivity) {
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { captureExplain = null },
                 title = { Text("Next: pick your music app") },
-                text = { Text("Android will now show a \"Choose app to share\" screen. Find your favourite player there, for example Spotify, YouTube Music or Amazon Music, and select it.\n\nPlasmora only listens to the app you pick. It never sees your screen or other apps.") },
+                text = { Text("From the next screen, pick your favourite audio player, such as Spotify, YouTube Music, Amazon Music or another app.\n\n" +
+                    (if (m == SourceMode.AUTO) "Plasmora will listen to the audio from the app you choose, plus your microphone.\n\n"
+                     else "Only audio from your chosen app will be listened to.\n\n") +
+                    "Once you have started playing the audio, come back here to Plasmora.") },
                 confirmButton = {
                     androidx.compose.material3.TextButton(onClick = {
                         ctx.getSharedPreferences("hints", Context.MODE_PRIVATE).edit().putBoolean("capture_explained", true).apply()
@@ -487,7 +490,7 @@ private fun Root(activity: MainActivity) {
             )
         }
         if (showSourcePrompt) {
-            app.plasmora.ui.SourcePrompt(settings.source, onSource = { selectSource(it); showSourcePrompt = false; lastTouch = System.nanoTime() }, onDismiss = { showSourcePrompt = false })
+            app.plasmora.ui.SourcePrompt(settings.source, onSource = { ctx.getSharedPreferences("hints", Context.MODE_PRIVATE).edit().putBoolean("capture_explained", false).apply(); selectSource(it); showSourcePrompt = false; lastTouch = System.nanoTime() }, onDismiss = { showSourcePrompt = false })
         }
         if (showSettings) {
             SettingsSheet(settings = settings, info = info, onSource = { selectSource(it); lastTouch = System.nanoTime() }, onDismiss = { showSettings = false; lastTouch = System.nanoTime() },
