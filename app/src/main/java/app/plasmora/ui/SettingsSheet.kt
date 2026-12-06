@@ -327,7 +327,18 @@ private fun VisualSettingsTab(s: Settings) {
     Heading("Framing")
     SliderRow("Zoom (lower shows more of the visual)", s.visZoom, 0.5f..1.5f, { v -> SettingsStore.update { it.copy(visZoom = v) } }) { "%.0f%%".format(it * 100) }
     val ctx = LocalContext.current
-    Heading("Previews")
+    var taps by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    Box(Modifier.clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { taps++ }) { Heading("Previews") }
+    if (taps >= 7) {
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
+        Hint("Developer: saves every generated preview to Downloads/Plasmora-previews so they can be bundled in the app.")
+        OutlinedButton(onClick = {
+            scope.launch {
+                val n = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ThumbStore.export(ctx) }
+                android.widget.Toast.makeText(ctx, "Exported $n of ${Presets.all.size} previews to Downloads/Plasmora-previews", android.widget.Toast.LENGTH_LONG).show()
+            }
+        }) { Text("Export previews") }
+    }
     run {
         val ver by ThumbStore.version.collectAsState()
         val prog by PreviewJob.progress.collectAsState()

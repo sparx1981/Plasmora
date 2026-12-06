@@ -121,3 +121,4 @@ Round 39: walkthrough 'Pick your music app' page now full-screen in walkthrough 
 Round 40: 'Show intro again' now closes Settings so the walkthrough is fully visible.
 Round 41: share strip and 'Show intro again' pinned to the bottom of the Settings > Source tab.
 Round 42: Settings 'Visuals' split into 'Visuals' (liked options + gallery) and 'Visual settings' (auto-change, transitions, zoom, preview generation).
+Round 43: hidden 'Export previews' (tap the Previews heading 7 times in Settings > Visual settings) copies generated previews to Downloads/Plasmora-previews; ThumbStore now also reads bundled previews from assets/thumbs/<Name>.jpg.
