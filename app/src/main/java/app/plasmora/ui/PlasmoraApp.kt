@@ -1,5 +1,6 @@
 package app.plasmora.ui
 
+import kotlinx.coroutines.flow.first
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -137,6 +138,7 @@ private fun Root(activity: MainActivity) {
     var showSettings by remember { mutableStateOf(false) }
     var showSourcePrompt by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf("") }
+    var captureExplain by remember { mutableStateOf<SourceMode?>(null) }
     var pendingMode by remember { mutableStateOf<SourceMode?>(null) }
     var projMic by remember { mutableStateOf(true) }
 
@@ -151,6 +153,9 @@ private fun Root(activity: MainActivity) {
     // Opened with no audio linked: offer the sources once (after giving auto-start a moment)
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(1800)
+        // Wait for the walkthrough to finish so the two don't stack up.
+        SettingsStore.flow.first { it.onboarded }
+        kotlinx.coroutines.delay(1200)
         val st = AudioHub.status.value
         val s = SettingsStore.value
         val linked = st.captureRunning || st.micRunning ||
@@ -208,9 +213,20 @@ private fun Root(activity: MainActivity) {
         }
     }
 
+    fun launchCapture(mode: SourceMode) {
+        projMic = mode == SourceMode.AUTO
+        val mpm = ctx.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+        projLauncher.launch(mpm.createScreenCaptureIntent())
+    }
+
     fun proceed(mode: SourceMode) {
         when (mode) {
             SourceMode.AUTO, SourceMode.SYSTEM -> {
+                val prefs = ctx.getSharedPreferences("hints", Context.MODE_PRIVATE)
+                if (Build.VERSION.SDK_INT >= 29 && !prefs.getBoolean("capture_explained", false)) {
+                    captureExplain = mode
+                    return
+                }
                 projMic = mode == SourceMode.AUTO
                 if (Build.VERSION.SDK_INT >= 29) {
                     val mpm = ctx.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
@@ -455,8 +471,26 @@ private fun Root(activity: MainActivity) {
             }
         }
 
+        captureExplain?.let { m ->
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { captureExplain = null },
+                title = { Text("Next: pick your music app") },
+                text = { Text("From the next screen, pick your favourite audio player, such as Spotify, YouTube Music, Amazon Music or another app.\n\n" +
+                    (if (m == SourceMode.AUTO) "Plasmora will listen to the audio from the app you choose, plus your microphone.\n\n"
+                     else "Only audio from your chosen app will be listened to.\n\n") +
+                    "Once you have started playing the audio, come back here to Plasmora.") },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = {
+                        ctx.getSharedPreferences("hints", Context.MODE_PRIVATE).edit().putBoolean("capture_explained", true).apply()
+                        captureExplain = null
+                        launchCapture(m)
+                    }) { Text("Continue") }
+                },
+                dismissButton = { androidx.compose.material3.TextButton(onClick = { captureExplain = null }) { Text("Cancel") } }
+            )
+        }
         if (showSourcePrompt) {
-            app.plasmora.ui.SourcePrompt(settings.source, onSource = { selectSource(it); showSourcePrompt = false; lastTouch = System.nanoTime() }, onDismiss = { showSourcePrompt = false })
+            app.plasmora.ui.SourcePrompt(settings.source, onSource = { ctx.getSharedPreferences("hints", Context.MODE_PRIVATE).edit().putBoolean("capture_explained", false).apply(); selectSource(it); showSourcePrompt = false; lastTouch = System.nanoTime() }, onDismiss = { showSourcePrompt = false })
         }
         if (showSettings) {
             SettingsSheet(settings = settings, info = info, onSource = { selectSource(it); lastTouch = System.nanoTime() }, onDismiss = { showSettings = false; lastTouch = System.nanoTime() },
