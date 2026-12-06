@@ -114,3 +114,4 @@ Round 32: 'Choose a sound source' prompt now waits until the walkthrough has fin
 Round 33: first time a capture source (Music + mic / Music only) is chosen, a short dialog explains the next Android 'Choose app to share' screen (pick Spotify, YouTube Music etc.; Plasmora only listens to that app).
 Round 34: walkthrough 'show over apps' page now explains the edge glow (screen edges pulse to the music while using other apps; off by default) and why the permission is needed.
 Round 35: 'Choose a sound source' prompt lists Music only first.
+Round 36: Settings > Source chips list Music only first (matches the prompt).

@@ -200,7 +200,8 @@ fun SourcePrompt(current: app.plasmora.SourceMode, onSource: (app.plasmora.Sourc
 private fun SourceTab(s: Settings, onSource: (app.plasmora.SourceMode) -> Unit) {
     Heading("Sound source")
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        app.plasmora.SourceMode.values().forEach { m ->
+        listOf(app.plasmora.SourceMode.SYSTEM, app.plasmora.SourceMode.AUTO, app.plasmora.SourceMode.MIC,
+            app.plasmora.SourceMode.LOCAL, app.plasmora.SourceMode.DEMO).forEach { m ->
             FilterChip(selected = s.source == m, onClick = { onSource(m) }, label = { Text(m.label, fontSize = 13.sp) })
         }
     }
