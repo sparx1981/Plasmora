@@ -125,3 +125,4 @@ Round 43: hidden 'Export previews' (tap the Previews heading 7 times in Settings
 Round 44: Visuals tab defaults to Previews, and Previews is the left option.
 Round 45: 'Export previews' button is now always visible in Settings > Visual settings > Previews (once any previews exist); temporary, remove after previews are bundled.
 Round 46: 94 preview pictures bundled in assets/thumbs (captured on a real phone) so nobody has to generate them; temporary Export button removed. Regenerate buttons remain in Visual settings.
+Round 47: splash shows 'BY POLYMORPHIC STUDIO' (small spaced capitals) under PLASMORA. versionCode 8 release.
