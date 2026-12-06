@@ -111,3 +111,4 @@ Round 29: mic button uses Activity.showAssist() so the default assistant (Gemini
 Round 30: mic button hints the assistant to start listening (invocation_type) and, once the assistant gets a track playing, brings Plasmora back to the front (best effort; Android may block it).
 Round 31: 'walkthrough done' is no longer restored by Android cloud backup (kept in a no-backup marker file), so a reinstall always shows the first-run walkthrough. versionCode 5. Existing installs see the walkthrough once after updating.
 Round 32: 'Choose a sound source' prompt now waits until the walkthrough has finished; the microphone walkthrough page explains the permission is only needed for the Microphone source and can be allowed later.
+Round 33: first time a capture source (Music + mic / Music only) is chosen, a short dialog explains the next Android 'Choose app to share' screen (pick Spotify, YouTube Music etc.; Plasmora only listens to that app).

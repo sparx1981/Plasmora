@@ -138,6 +138,7 @@ private fun Root(activity: MainActivity) {
     var showSettings by remember { mutableStateOf(false) }
     var showSourcePrompt by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf("") }
+    var captureExplain by remember { mutableStateOf<SourceMode?>(null) }
     var pendingMode by remember { mutableStateOf<SourceMode?>(null) }
     var projMic by remember { mutableStateOf(true) }
 
@@ -212,9 +213,20 @@ private fun Root(activity: MainActivity) {
         }
     }
 
+    fun launchCapture(mode: SourceMode) {
+        projMic = mode == SourceMode.AUTO
+        val mpm = ctx.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+        projLauncher.launch(mpm.createScreenCaptureIntent())
+    }
+
     fun proceed(mode: SourceMode) {
         when (mode) {
             SourceMode.AUTO, SourceMode.SYSTEM -> {
+                val prefs = ctx.getSharedPreferences("hints", Context.MODE_PRIVATE)
+                if (Build.VERSION.SDK_INT >= 29 && !prefs.getBoolean("capture_explained", false)) {
+                    captureExplain = mode
+                    return
+                }
                 projMic = mode == SourceMode.AUTO
                 if (Build.VERSION.SDK_INT >= 29) {
                     val mpm = ctx.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
@@ -459,6 +471,21 @@ private fun Root(activity: MainActivity) {
             }
         }
 
+        captureExplain?.let { m ->
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { captureExplain = null },
+                title = { Text("Next: pick your music app") },
+                text = { Text("Android will now show a \"Choose app to share\" screen. Find your favourite player there, for example Spotify, YouTube Music or Amazon Music, and select it.\n\nPlasmora only listens to the app you pick. It never sees your screen or other apps.") },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = {
+                        ctx.getSharedPreferences("hints", Context.MODE_PRIVATE).edit().putBoolean("capture_explained", true).apply()
+                        captureExplain = null
+                        launchCapture(m)
+                    }) { Text("Continue") }
+                },
+                dismissButton = { androidx.compose.material3.TextButton(onClick = { captureExplain = null }) { Text("Cancel") } }
+            )
+        }
         if (showSourcePrompt) {
             app.plasmora.ui.SourcePrompt(settings.source, onSource = { selectSource(it); showSourcePrompt = false; lastTouch = System.nanoTime() }, onDismiss = { showSourcePrompt = false })
         }
