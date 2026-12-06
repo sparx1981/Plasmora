@@ -109,3 +109,4 @@ Round 27: Dancer progress bar: 8 dancers (added Rocker, Latin, Country), 8 moves
 Round 28: mic button opens the default assistant directly via ACTION_ASSIST (Gemini overlay, same as the assistant button) instead of showing the 'Complete action using' chooser.
 Round 29: mic button uses Activity.showAssist() so the default assistant (Gemini) appears as its overlay bar, like the assistant button; app-launch fallbacks kept.
 Round 30: mic button hints the assistant to start listening (invocation_type) and, once the assistant gets a track playing, brings Plasmora back to the front (best effort; Android may block it).
+Round 31: 'walkthrough done' is no longer restored by Android cloud backup (kept in a no-backup marker file), so a reinstall always shows the first-run walkthrough. versionCode 5. Existing installs see the walkthrough once after updating.

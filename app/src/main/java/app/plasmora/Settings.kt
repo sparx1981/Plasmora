@@ -2,6 +2,7 @@ package app.plasmora
 
 import android.content.Context
 import android.content.SharedPreferences
+import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -111,6 +112,12 @@ data class Settings(
 
 object SettingsStore {
     private lateinit var prefs: SharedPreferences
+    /**
+     * "Walkthrough done" lives in a marker file in noBackupFilesDir, NOT in the preferences: Android's cloud backup restores
+     * preferences after a reinstall, which used to restore "done" too and skip the walkthrough, even though permissions are
+     * never restored. A fresh install now always shows it.
+     */
+    private lateinit var onboardedMarker: File
     private val _flow = MutableStateFlow(Settings())
     val flow: StateFlow<Settings> get() = _flow
     val value: Settings get() = _flow.value
@@ -118,6 +125,7 @@ object SettingsStore {
     fun init(ctx: Context) {
         if (::prefs.isInitialized) return
         prefs = ctx.applicationContext.getSharedPreferences("plasmora", Context.MODE_PRIVATE)
+        onboardedMarker = File(ctx.applicationContext.noBackupFilesDir, "onboarded")
         _flow.value = load()
     }
 
@@ -230,7 +238,7 @@ object SettingsStore {
             dimMode = p.getBoolean("dimMode", d.dimMode),
             dimLevel = p.getFloat("dimLevel", d.dimLevel),
             visualsGrid = p.getBoolean("visualsGrid", d.visualsGrid),
-            onboarded = p.getBoolean("onboarded", d.onboarded)
+            onboarded = onboardedMarker.exists()
         )
     }
 
@@ -314,7 +322,7 @@ object SettingsStore {
             .putBoolean("dimMode", s.dimMode)
             .putFloat("dimLevel", s.dimLevel)
             .putBoolean("visualsGrid", s.visualsGrid)
-            .putBoolean("onboarded", s.onboarded)
             .apply()
+        try { if (s.onboarded) onboardedMarker.createNewFile() else onboardedMarker.delete() } catch (_: Throwable) { }
     }
 }
