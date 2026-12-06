@@ -116,3 +116,4 @@ Round 34: walkthrough 'show over apps' page now explains the edge glow (screen e
 Round 35: 'Choose a sound source' prompt lists Music only first.
 Round 36: Settings > Source chips list Music only first (matches the prompt).
 Round 37: explainer before Android's 'Choose app to share' reworded (pick Spotify/YouTube Music/Amazon Music; only that app's audio is heard; come back to Plasmora once playing) and shown every time from the first 'Choose a sound source' prompt (once from Settings chips).
+Round 38: versionCode 6 for the Play release (walkthrough fixes, source prompt/explainers, edge-glow page).

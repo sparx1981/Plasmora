@@ -19,7 +19,7 @@ android {
         applicationId = "app.plasmora"
         minSdk = 29
         targetSdk = 36
-        versionCode = 5
+        versionCode = 6
         versionName = "1.1"
     }
 
