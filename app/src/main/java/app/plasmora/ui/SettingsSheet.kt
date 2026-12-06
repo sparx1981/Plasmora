@@ -330,20 +330,6 @@ private fun VisualSettingsTab(s: Settings) {
     Heading("Previews")
     run {
         val ver by ThumbStore.version.collectAsState()
-        val have = remember(ver) { ThumbStore.count(ctx) }
-        val scope = androidx.compose.runtime.rememberCoroutineScope()
-        if (have > 0) {
-            Hint("Export previews: saves every generated preview to Downloads/Plasmora-previews (used to bundle previews in the app).")
-            OutlinedButton(onClick = {
-                scope.launch {
-                    val n = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ThumbStore.export(ctx) }
-                    android.widget.Toast.makeText(ctx, "Exported $n of ${Presets.all.size} previews to Downloads/Plasmora-previews", android.widget.Toast.LENGTH_LONG).show()
-                }
-            }) { Text("Export previews") }
-        }
-    }
-    run {
-        val ver by ThumbStore.version.collectAsState()
         val prog by PreviewJob.progress.collectAsState()
         val have = remember(ver) { ThumbStore.count(ctx) }
         val total = Presets.all.size
