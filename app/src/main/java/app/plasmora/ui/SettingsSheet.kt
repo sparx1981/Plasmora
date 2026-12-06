@@ -271,8 +271,8 @@ private fun VisualsTab(s: Settings, info: VisInfo, onSelectPreset: (Int) -> Unit
     val gold = Color(0xFF3DA9FF)
     // view switch: list of names, or preview pictures
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        FilterChip(selected = !s.visualsGrid, onClick = { SettingsStore.update { it.copy(visualsGrid = false) } }, label = { Text("List", fontSize = 13.sp) })
         FilterChip(selected = s.visualsGrid, onClick = { SettingsStore.update { it.copy(visualsGrid = true) } }, label = { Text("Previews", fontSize = 13.sp) })
+        FilterChip(selected = !s.visualsGrid, onClick = { SettingsStore.update { it.copy(visualsGrid = false) } }, label = { Text("List", fontSize = 13.sp) })
     }
     if (s.visualsGrid) {
         val ver by ThumbStore.version.collectAsState()
