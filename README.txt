@@ -112,3 +112,4 @@ Round 30: mic button hints the assistant to start listening (invocation_type) an
 Round 31: 'walkthrough done' is no longer restored by Android cloud backup (kept in a no-backup marker file), so a reinstall always shows the first-run walkthrough. versionCode 5. Existing installs see the walkthrough once after updating.
 Round 32: 'Choose a sound source' prompt now waits until the walkthrough has finished; the microphone walkthrough page explains the permission is only needed for the Microphone source and can be allowed later.
 Round 33: first time a capture source (Music + mic / Music only) is chosen, a short dialog explains the next Android 'Choose app to share' screen (pick Spotify, YouTube Music etc.; Plasmora only listens to that app).
+Round 34: walkthrough 'show over apps' page now explains the edge glow (screen edges pulse to the music while using other apps; off by default) and why the permission is needed.

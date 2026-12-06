@@ -106,10 +106,10 @@ private enum class Perm(
         "Android calls this \"notification access\". Plasmora only looks at music players.",
         "The visuals still work. You just won't see song names, art or lyrics.",
         "Android opens a Settings page. Find Plasmora in the list and switch it on, then press back.", "Open settings"),
-    OVERLAY("Show over apps", IconLayers, Amber, "Optional", "Controls on top of other apps",
-        "Optional. This lets Plasmora draw its edge overlay and quick controls on top of other apps, so you can change the show without switching back.",
-        "Only used when you turn the overlay on. If you're unsure, skip it.",
-        "Everything else works. The overlay just stays off.",
+    OVERLAY("Show over apps", IconLayers, Amber, "Optional", "Edge glow over other apps",
+        "Optional. The edge glow lights up the edges of your screen to the beat of your music while you're using other apps, like Spotify or YouTube Music. It's off by default; you can switch it on in Settings. To draw on top of other apps, Android needs you to allow \"Display over other apps\".",
+        "Only used if you turn the edge glow on. If you're unsure, skip it.",
+        "Everything else works. The edge glow just stays off. You can allow this later if you change your mind.",
         "Android opens a Settings page. Switch on \"Allow display over other apps\", then press back.", "Open settings");
 
     fun granted(ctx: Context): Boolean = when (this) {
