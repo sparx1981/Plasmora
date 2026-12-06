@@ -143,7 +143,7 @@ fun SettingsSheet(settings: Settings, info: VisInfo, onSource: (app.plasmora.Sou
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 when (tab) {
-                    0 -> SourceTab(settings, onSource)
+                    0 -> SourceTab(settings, onSource, onShowIntro = closeNow)
                     1 -> VisualsTab(settings, info, onSelectPreset)
                     2 -> MusicTab(settings)
                     3 -> ColourTab(settings)
@@ -197,7 +197,7 @@ fun SourcePrompt(current: app.plasmora.SourceMode, onSource: (app.plasmora.Sourc
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SourceTab(s: Settings, onSource: (app.plasmora.SourceMode) -> Unit) {
+private fun SourceTab(s: Settings, onSource: (app.plasmora.SourceMode) -> Unit, onShowIntro: () -> Unit) {
     Heading("Sound source")
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         listOf(app.plasmora.SourceMode.SYSTEM, app.plasmora.SourceMode.AUTO, app.plasmora.SourceMode.MIC,
@@ -221,7 +221,7 @@ private fun SourceTab(s: Settings, onSource: (app.plasmora.SourceMode) -> Unit) 
         OutlinedButton(onClick = { sharePlasmora(ctx) }) { Text("Share", fontSize = 13.sp) }
     }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        TextButton(onClick = { SettingsStore.update { it.copy(onboarded = false) } }) {
+        TextButton(onClick = { SettingsStore.update { it.copy(onboarded = false) }; onShowIntro() }) {
             Text("Show intro again", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
